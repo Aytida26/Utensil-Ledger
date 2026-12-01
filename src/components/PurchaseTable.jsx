@@ -1,6 +1,8 @@
+import { MdDeleteOutline } from "react-icons/md";
 import { count, fmtDate, inr0, inr2 } from "../utils/format";
 import PriceBar from "./PriceBar";
 import StockBar from "./StockBar";
+import { CiEdit } from "react-icons/ci";
 
 export default function PurchaseTable({ shown, maxSell, emptyMessage }) {
   return (
@@ -20,6 +22,8 @@ export default function PurchaseTable({ shown, maxSell, emptyMessage }) {
             </th>
             <th className="th-right">Margin</th>
             <th>In stock</th>
+            <th>Edit</th>
+            <th>Delete</th>
           </tr>
         </thead>
         <tbody>
@@ -45,6 +49,8 @@ export default function PurchaseTable({ shown, maxSell, emptyMessage }) {
                 </p>
                 <StockBar pct={i.stockPct} />
               </td>
+              <td><CiEdit /></td>
+              <td><MdDeleteOutline /></td>
             </tr>
           ))}
           {emptyMessage && (
