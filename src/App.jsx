@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import "./Styles.css";
 
 /* ---------- formatting ---------- */
 const inr0 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -47,7 +48,7 @@ function derive(p) {
 }
 
 /* ---------- inline icons ---------- */
-const Svg = ({ children, className = "h-4 w-4" }) => (
+const Svg = ({ children, className = "icon" }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
     {children}
   </svg>
@@ -57,12 +58,12 @@ const PlusIcon = () => (<Svg><path d="M12 5v14M5 12h14" /></Svg>);
 const CloseIcon = () => (<Svg><path d="M6 6l12 12M18 6 6 18" /></Svg>);
 
 /* ---------- small pieces ---------- */
-function Stat({ label, value, note, tone = "text-ink" }) {
+function Stat({ label, value, note, tone = "tone-ink" }) {
   return (
-    <div className="rounded-lg border border-ink/10 bg-white p-4">
-      <p className="text-sm text-ink/60">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold ${tone}`}>{value}</p>
-      <p className="mt-1 text-xs text-ink/50">{note}</p>
+    <div className="stat">
+      <p className="stat-label">{label}</p>
+      <p className={`stat-value ${tone}`}>{value}</p>
+      <p className="stat-note">{note}</p>
     </div>
   );
 }
@@ -73,13 +74,13 @@ function PriceBar({ buy, sell, maxSell }) {
   const paid = (Math.min(buy, sell) / sell) * 100;
   return (
     <div
-      className="h-2.5 overflow-hidden rounded-sm bg-ink/5"
+      className="price-bar"
       role="img"
       aria-label={`Buy ${inr2.format(buy)}, sell ${inr2.format(sell)} per piece`}
     >
-      <div className="flex h-full" style={{ width: `${total}%` }}>
-        <div className="bg-ink" style={{ width: `${paid}%` }} />
-        <div className="flex-1 bg-leaf" />
+      <div className="price-bar-inner" style={{ width: `${total}%` }}>
+        <div className="price-paid" style={{ width: `${paid}%` }} />
+        <div className="price-kept" />
       </div>
     </div>
   );
@@ -88,8 +89,8 @@ function PriceBar({ buy, sell, maxSell }) {
 function StockBar({ pct }) {
   const low = pct < 0.2;
   return (
-    <div className="h-1.5 w-24 overflow-hidden rounded-sm bg-ink/10">
-      <div className={low ? "h-full bg-rust" : "h-full bg-cobalt"} style={{ width: `${pct * 100}%` }} />
+    <div className="stock-bar">
+      <div className={low ? "stock-fill stock-fill-low" : "stock-fill stock-fill-ok"} style={{ width: `${pct * 100}%` }} />
     </div>
   );
 }
@@ -137,62 +138,60 @@ function AddPurchase({ onSave, onClose }) {
     }
   };
 
-  const field = "mt-1 w-full rounded-md border border-ink/20 bg-white px-3 py-2 text-sm focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/30";
-
   return (
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form onSubmit={submit} className="max-h-full w-full overflow-y-auto rounded-t-xl bg-white p-5 sm:max-w-lg sm:rounded-xl" role="dialog" aria-modal="true" aria-label="Add bulk purchase">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Add bulk purchase</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 text-ink/60 hover:bg-ink/5 focus:outline-none focus:ring-2 focus:ring-cobalt" aria-label="Close">
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <form onSubmit={submit} className="dialog" role="dialog" aria-modal="true" aria-label="Add bulk purchase">
+        <div className="dialog-head">
+          <h2 className="dialog-title">Add bulk purchase</h2>
+          <button type="button" onClick={onClose} className="icon-btn" aria-label="Close">
             <CloseIcon />
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <label className="col-span-2 text-sm">Item name
-            <input className={field} value={f.name} onChange={set("name")} placeholder="White tea spoon" autoFocus />
+        <div className="form-grid">
+          <label className="field field-full">Item name
+            <input className="input" value={f.name} onChange={set("name")} placeholder="White tea spoon" autoFocus />
           </label>
-          <label className="text-sm">Category
-            <select className={field} value={f.category} onChange={set("category")}>
+          <label className="field">Category
+            <select className="input" value={f.category} onChange={set("category")}>
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </label>
-          <label className="text-sm">Purchase date
-            <input type="date" className={field} value={f.date} onChange={set("date")} />
+          <label className="field">Purchase date
+            <input type="date" className="input" value={f.date} onChange={set("date")} />
           </label>
-          <label className="col-span-2 text-sm">Supplier
-            <input className={field} value={f.supplier} onChange={set("supplier")} placeholder="Supplier name, city" />
+          <label className="field field-full">Supplier
+            <input className="input" value={f.supplier} onChange={set("supplier")} placeholder="Supplier name, city" />
           </label>
-          <label className="text-sm">Pieces bought
-            <input type="number" min="1" step="1" className={field} value={f.qty} onChange={set("qty")} placeholder="10000" />
+          <label className="field">Pieces bought
+            <input type="number" min="1" step="1" className="input" value={f.qty} onChange={set("qty")} placeholder="10000" />
           </label>
-          <label className="text-sm">Total paid (₹)
-            <input type="number" min="1" step="0.01" className={field} value={f.totalCost} onChange={set("totalCost")} placeholder="8000" />
+          <label className="field">Total paid (₹)
+            <input type="number" min="1" step="0.01" className="input" value={f.totalCost} onChange={set("totalCost")} placeholder="8000" />
           </label>
-          <label className="col-span-2 text-sm">Selling price per piece (₹)
-            <input type="number" min="0.01" step="0.01" className={field} value={f.sell} onChange={set("sell")} placeholder="1.00" />
+          <label className="field field-full">Selling price per piece (₹)
+            <input type="number" min="0.01" step="0.01" className="input" value={f.sell} onChange={set("sell")} placeholder="1.00" />
           </label>
         </div>
 
-        <div className="mt-4 rounded-md bg-ice p-3 text-sm">
+        <div className="preview">
           {buy === null ? (
-            <span className="text-ink/60">Enter pieces and total paid to see your buying price per piece.</span>
+            <span className="muted">Enter pieces and total paid to see your buying price per piece.</span>
           ) : (
             <span>
               Buying price <b>{inr2.format(buy)}</b> per piece
               {margin !== null && (
-                <> · Margin <b className={margin < 0 ? "text-rust" : "text-leaf"}>{margin.toFixed(1)}%</b></>
+                <> · Margin <b className={margin < 0 ? "margin-neg" : "margin-ok"}>{margin.toFixed(1)}%</b></>
               )}
             </span>
           )}
         </div>
 
-        {error && <p role="alert" className="mt-3 text-sm text-rust">{error}</p>}
+        {error && <p role="alert" className="dialog-error">{error}</p>}
 
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-sm hover:bg-ink/5 focus:outline-none focus:ring-2 focus:ring-cobalt">Cancel</button>
-          <button type="submit" disabled={!valid || saving} className="rounded-md bg-cobalt px-4 py-2 text-sm font-medium text-white hover:bg-cobalt/90 focus:outline-none focus:ring-2 focus:ring-cobalt focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40">
+        <div className="actions">
+          <button type="button" onClick={onClose} className="btn-cancel">Cancel</button>
+          <button type="submit" disabled={!valid || saving} className="btn-primary">
             {saving ? "Saving…" : "Save purchase"}
           </button>
         </div>
@@ -258,85 +257,84 @@ export default function App() {
   else if (shown.length === 0) emptyMessage = "No purchases match. Clear the search or pick another category.";
 
   return (
-    <div className="px-4 py-6 sm:px-6 sm:py-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="page">
+      <header className="header">
         <div>
-          <h1 className="text-2xl font-semibold sm:text-3xl">Utensil stock ledger</h1>
-          <p className="mt-1 text-sm text-ink/60">What was bought in bulk, what it costs per piece, and what it sells for.</p>
+          <h1 className="title">Utensil stock ledger</h1>
+          <p className="subtitle">What was bought in bulk, what it costs per piece, and what it sells for.</p>
         </div>
-        <button onClick={() => setAdding(true)} className="inline-flex items-center gap-2 rounded-md bg-cobalt px-4 py-2 text-sm font-medium text-white hover:bg-cobalt/90 focus:outline-none focus:ring-2 focus:ring-cobalt focus:ring-offset-2">
+        <button onClick={() => setAdding(true)} className="btn-primary">
           <PlusIcon /> Add purchase
         </button>
       </header>
 
       {loadError && (
-        <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rust/30 bg-white p-4 text-sm text-rust">
+        <div role="alert" className="alert-box">
           <span>{loadError}</span>
-          <button onClick={load} className="rounded-md border border-rust/40 px-3 py-1.5 hover:bg-rust/5 focus:outline-none focus:ring-2 focus:ring-rust">Try again</button>
+          <button onClick={load} className="btn-retry">Try again</button>
         </div>
       )}
 
-      <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Summary">
+      <section className="stats" aria-label="Summary">
         <Stat label="Money spent on stock" value={inr0.format(totals.invested)} note={`${all.length} bulk purchases`} />
         <Stat label="Unsold stock, at selling price" value={inr0.format(totals.retailLeft)} note="What the remaining pieces will bring in" />
-        <Stat label="Profit from sales so far" value={inr0.format(totals.profit)} note="Sold pieces × (sell − buy)" tone="text-leaf" />
-        <Stat label="Running low" value={totals.low} note="Less than 20% of the purchase left" tone={totals.low ? "text-rust" : "text-ink"} />
+        <Stat label="Profit from sales so far" value={inr0.format(totals.profit)} note="Sold pieces × (sell − buy)" tone="tone-leaf" />
+        <Stat label="Running low" value={totals.low} note="Less than 20% of the purchase left" tone={totals.low ? "tone-rust" : "tone-ink"} />
       </section>
 
-      <section className="mt-8" aria-label="Purchases">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/40"><SearchIcon /></span>
+      <section className="purchases" aria-label="Purchases">
+        <div className="toolbar">
+          <div className="search-wrap">
+            <span className="search-icon"><SearchIcon /></span>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search item or supplier" aria-label="Search item or supplier"
-              className="w-full rounded-md border border-ink/20 bg-white py-2 pl-9 pr-3 text-sm focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/30" />
+              className="search-input" />
           </div>
-          <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort purchases"
-            className="rounded-md border border-ink/20 bg-white px-3 py-2 text-sm focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/30">
+          <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort purchases" className="sort-select">
             {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
           </select>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="chips">
             {["All", ...CATEGORIES].map((c) => (
               <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
-                className={`rounded-full border px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cobalt ${cat === c ? "border-ink bg-ink text-white" : "border-ink/20 bg-white hover:bg-ink/5"}`}>
+                className={cat === c ? "chip chip-active" : "chip"}>
                 {c}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto rounded-lg border border-ink/10 bg-white">
-          <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="border-b border-ink/10 text-ink/60">
+        <div className="table-wrap">
+          <table className="table">
+            <thead className="table-head">
               <tr>
-                <th className="px-4 py-3 font-medium">Item</th>
-                <th className="px-4 py-3 text-right font-medium">Bought</th>
-                <th className="px-4 py-3 text-right font-medium">Buy price<span className="block text-xs font-normal">per piece</span></th>
-                <th className="px-4 py-3 text-right font-medium">Sell price<span className="block text-xs font-normal">per piece</span></th>
-                <th className="w-44 px-4 py-3 font-medium">
+                <th>Item</th>
+                <th className="th-right">Bought</th>
+                <th className="th-right">Buy price<span className="th-sub">per piece</span></th>
+                <th className="th-right">Sell price<span className="th-sub">per piece</span></th>
+                <th className="th-bar">
                   Buy vs sell
-                  <span className="block text-xs font-normal"><span className="text-ink">dark</span> = paid, <span className="text-leaf">green</span> = kept</span>
+                  <span className="th-sub"><span className="c-ink">dark</span> = paid, <span className="c-leaf">green</span> = kept</span>
                 </th>
-                <th className="px-4 py-3 text-right font-medium">Margin</th>
-                <th className="px-4 py-3 font-medium">In stock</th>
+                <th className="th-right">Margin</th>
+                <th>In stock</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink/10">
+            <tbody>
               {shown.map((i) => (
-                <tr key={i.id} className="align-middle">
-                  <td className="px-4 py-3">
-                    <p className="font-medium">{i.name}</p>
-                    <p className="text-xs text-ink/60">{i.category} · {i.supplier} · {fmtDate(i.date)}</p>
+                <tr key={i.id}>
+                  <td>
+                    <p className="item-name">{i.name}</p>
+                    <p className="item-meta">{i.category} · {i.supplier} · {fmtDate(i.date)}</p>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="td-right">
                     {count.format(i.qty)} pcs
-                    <span className="block text-xs text-ink/60">{inr0.format(i.totalCost)}</span>
+                    <span className="cell-sub">{inr0.format(i.totalCost)}</span>
                   </td>
-                  <td className="px-4 py-3 text-right">{inr2.format(i.buy)}</td>
-                  <td className="px-4 py-3 text-right font-medium">{inr2.format(i.sell)}</td>
-                  <td className="px-4 py-3"><PriceBar buy={i.buy} sell={i.sell} maxSell={maxSell} /></td>
-                  <td className={`px-4 py-3 text-right font-medium ${i.margin < 0 ? "text-rust" : "text-leaf"}`}>{i.margin.toFixed(1)}%</td>
-                  <td className="px-4 py-3">
-                    <p className={i.stockPct < 0.2 ? "font-medium text-rust" : ""}>
+                  <td className="td-right">{inr2.format(i.buy)}</td>
+                  <td className="td-right td-strong">{inr2.format(i.sell)}</td>
+                  <td><PriceBar buy={i.buy} sell={i.sell} maxSell={maxSell} /></td>
+                  <td className={`td-right margin-cell ${i.margin < 0 ? "margin-neg" : "margin-ok"}`}>{i.margin.toFixed(1)}%</td>
+                  <td>
+                    <p className={i.stockPct < 0.2 ? "stock-low" : ""}>
                       {count.format(i.stock)} pcs{i.stockPct < 0.2 && " (low)"}
                     </p>
                     <StockBar pct={i.stockPct} />
@@ -345,13 +343,13 @@ export default function App() {
               ))}
               {emptyMessage && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-ink/60">{emptyMessage}</td>
+                  <td colSpan={7} className="empty-cell">{emptyMessage}</td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-ink/50">Purchases are saved in the database on the computer running the server.</p>
+        <p className="footnote">Purchases are saved in the database on the computer running the server.</p>
       </section>
 
       {adding && <AddPurchase onSave={addItem} onClose={() => setAdding(false)} />}
